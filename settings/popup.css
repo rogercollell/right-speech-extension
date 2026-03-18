@@ -1,0 +1,263 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 320px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  color: #3d3229;
+  background: #faf8f5;
+}
+
+.popup-container {
+  padding: 16px;
+}
+
+h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  color: #6b5744;
+  margin-bottom: 2px;
+}
+
+.subtitle {
+  color: #7a6b5d;
+  font-size: 11px;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+/* ── Fieldsets ─────────────────────────────────────────────────── */
+
+.fieldset {
+  border: 1px solid #e8e0d6;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.fieldset legend {
+  font-weight: 600;
+  font-size: 12px;
+  color: #6b5744;
+  padding: 0 6px;
+  letter-spacing: 0.02em;
+}
+
+/* ── Form controls ─────────────────────────────────────────────── */
+
+label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.label-text {
+  display: block;
+  font-weight: 600;
+  font-size: 11px;
+  margin-bottom: 4px;
+  color: #6b5744;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+input[type="text"],
+select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #d0c8b8;
+  border-radius: 4px;
+  font-size: 13px;
+  background: #fff;
+  color: #3d3229;
+  font-family: inherit;
+}
+
+input[type="text"]:focus,
+select:focus {
+  outline: none;
+  border-color: #c5a55a;
+  box-shadow: 0 0 0 2px rgba(197, 165, 90, 0.2);
+}
+
+select {
+  cursor: pointer;
+}
+
+/* ── Checkbox ──────────────────────────────────────────────────── */
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.checkbox-label:last-child {
+  margin-bottom: 0;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #6b5744;
+  cursor: pointer;
+}
+
+.checkbox-label.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.checkbox-label.disabled input[type="checkbox"] {
+  cursor: default;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────── */
+
+.actions {
+  margin-bottom: 8px;
+}
+
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: #6b5744;
+  color: #faf8f5;
+  width: 100%;
+}
+
+.btn-primary:hover {
+  background: #7a6554;
+}
+
+.btn-primary:active {
+  background: #5a4836;
+}
+
+.btn-primary:disabled {
+  background: #b8a99a;
+  cursor: default;
+}
+
+/* ── Status messages ───────────────────────────────────────────── */
+
+.status {
+  font-size: 12px;
+  min-height: 16px;
+  line-height: 1.4;
+  border-radius: 4px;
+  padding: 0;
+  transition: color 0.2s, background 0.2s;
+}
+
+.status:empty {
+  display: none;
+}
+
+.status.ok {
+  color: #2d6a4f;
+  background: #edf7ee;
+  padding: 8px 10px;
+}
+
+.status.error {
+  color: #9f2b23;
+  background: #fff0ef;
+  padding: 8px 10px;
+}
+
+/* ── Setup guide ───────────────────────────────────────────────── */
+
+.setup-guide {
+  border: 1px solid #e8e0d6;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #fdf9f3;
+}
+
+.setup-welcome {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5a4a3a;
+  margin-bottom: 12px;
+}
+
+.setup-steps {
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5a4a3a;
+}
+
+.setup-steps li {
+  margin-bottom: 12px;
+}
+
+.setup-steps li:last-child {
+  margin-bottom: 0;
+}
+
+.setup-steps strong {
+  color: #6b5744;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.setup-steps p {
+  margin: 2px 0 4px;
+}
+
+.setup-steps a {
+  color: #c5a55a;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.setup-steps a:hover {
+  text-decoration: underline;
+}
+
+.code-block {
+  display: block;
+  background: #3d3229;
+  color: #e8dfd4;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 4px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* ── About ─────────────────────────────────────────────────────── */
+
+.about {
+  margin-top: 2px;
+  padding: 10px 0 0;
+  border-top: 1px solid #e8e0d6;
+}
+
+.about p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #7a6b5d;
+  font-style: italic;
+}

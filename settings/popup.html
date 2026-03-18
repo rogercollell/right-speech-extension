@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <h1>&#9784; Right Speech</h1>
+    <p class="subtitle">A contemplative companion for mindful communication</p>
+
+    <fieldset class="fieldset">
+      <legend>Ollama Connection</legend>
+
+      <label>
+        <span class="label-text">Endpoint</span>
+        <input type="text" id="endpoint" placeholder="http://localhost:11434">
+      </label>
+
+      <label>
+        <span class="label-text">Model</span>
+        <select id="model">
+          <option value="" disabled selected>Loading models…</option>
+        </select>
+      </label>
+
+      <div class="actions">
+        <button id="btn-test" class="btn-primary">Test Connection</button>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </fieldset>
+
+    <section id="setup-guide" class="setup-guide" hidden>
+      <p class="setup-welcome">Welcome to Right Speech — a compassion practice for your communication. To get started, set up a local AI model with Ollama.</p>
+      <ol class="setup-steps">
+        <li>
+          <strong>Install Ollama</strong>
+          <p>Download from <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">ollama.com</a>. Ollama runs AI models locally on your device. Your emails never leave your computer.</p>
+        </li>
+        <li>
+          <strong>Pull a model</strong>
+          <p>Open a terminal and run:</p>
+          <code class="code-block">ollama pull llama3.2</code>
+        </li>
+        <li>
+          <strong>Start Ollama with extension access</strong>
+          <p>Ollama needs CORS enabled for the extension:</p>
+          <code class="code-block">OLLAMA_ORIGINS="chrome-extension://*" ollama serve</code>
+        </li>
+        <li>
+          <strong>Test the connection</strong>
+          <p>Click the "Test Connection" button above to verify everything is working.</p>
+        </li>
+      </ol>
+    </section>
+
+    <fieldset class="fieldset">
+      <legend>Practice</legend>
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="practice-active">
+        <span>Practice active</span>
+      </label>
+
+      <label class="checkbox-label" id="auto-reveal-label">
+        <input type="checkbox" id="auto-reveal">
+        <span>Auto-reveal reflections</span>
+      </label>
+    </fieldset>
+
+    <section class="about">
+      <p>Right Speech runs entirely on your device. No data is ever sent to external servers.</p>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
