@@ -11,7 +11,6 @@
  * - analyze(): async generator orchestrating the full pipeline
  */
 
-import { createHash } from 'node:crypto';
 import { clean } from './sanitizer.js';
 import { buildSystemPrompt, buildUserMessage } from './prompt.js';
 import { buildChatPayload, streamChat } from './ollama-client.js';
@@ -55,13 +54,18 @@ export function validateOutput(text) {
 /**
  * Compute SHA-256 hash of text content using node:crypto.
  *
+ * This function is for Node.js test contexts only. In the service worker,
+ * use hashContentBrowser() instead. Separated to avoid importing node:crypto
+ * in the browser environment where it does not exist.
+ *
  * Trims whitespace before hashing so that semantically identical
  * content produces the same hash regardless of surrounding whitespace.
  *
  * @param {string} text  Content to hash
  * @returns {string}  Lowercase hex digest (64 chars)
  */
-export function hashContent(text) {
+export async function hashContent(text) {
+  const { createHash } = await import('node:crypto');
   const trimmed = (text || '').trim();
   return createHash('sha256').update(trimmed, 'utf8').digest('hex');
 }

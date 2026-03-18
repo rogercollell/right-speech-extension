@@ -52,37 +52,37 @@ describe('validateOutput()', () => {
 });
 
 describe('hashContent()', () => {
-  it('returns a hex string', () => {
-    const hash = hashContent('hello world');
+  it('returns a hex string', async () => {
+    const hash = await hashContent('hello world');
     assert.match(hash, /^[0-9a-f]+$/);
   });
 
-  it('returns a 64-char hex string (SHA-256)', () => {
-    const hash = hashContent('hello world');
+  it('returns a 64-char hex string (SHA-256)', async () => {
+    const hash = await hashContent('hello world');
     assert.equal(hash.length, 64);
   });
 
-  it('returns same hash for same content', () => {
-    const hash1 = hashContent('test content');
-    const hash2 = hashContent('test content');
+  it('returns same hash for same content', async () => {
+    const hash1 = await hashContent('test content');
+    const hash2 = await hashContent('test content');
     assert.equal(hash1, hash2);
   });
 
-  it('returns different hash for different content', () => {
-    const hash1 = hashContent('content A');
-    const hash2 = hashContent('content B');
+  it('returns different hash for different content', async () => {
+    const hash1 = await hashContent('content A');
+    const hash2 = await hashContent('content B');
     assert.notEqual(hash1, hash2);
   });
 
-  it('trims whitespace before hashing', () => {
-    const hash1 = hashContent('  hello world  ');
-    const hash2 = hashContent('hello world');
+  it('trims whitespace before hashing', async () => {
+    const hash1 = await hashContent('  hello world  ');
+    const hash2 = await hashContent('hello world');
     assert.equal(hash1, hash2);
   });
 
-  it('trims newlines and tabs before hashing', () => {
-    const hash1 = hashContent('\n\thello world\n\t');
-    const hash2 = hashContent('hello world');
+  it('trims newlines and tabs before hashing', async () => {
+    const hash1 = await hashContent('\n\thello world\n\t');
+    const hash2 = await hashContent('hello world');
     assert.equal(hash1, hash2);
   });
 });

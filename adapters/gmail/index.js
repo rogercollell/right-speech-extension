@@ -66,7 +66,9 @@
   // ---------------------------------------------------------------------------
 
   var ONBOARDING_MESSAGE =
-    '\u{1F64F} This is a moment of practice. Each email is an opportunity for Right Speech.';
+    'This is a space for practicing mindful communication. ' +
+    "I'll offer gentle reflections on your emails \u2014 never judgment. " +
+    "You're always free to send exactly what you wish.";
 
   /**
    * Run a streaming analysis for the given compose container.
