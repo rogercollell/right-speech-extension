@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Right Speech - Presence Indicator Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: #faf8f5;
+      color: #3d3229;
+      padding: 40px;
+      line-height: 1.7;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: normal;
+      color: #6b5744;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: #7a6b5d;
+      margin-bottom: 32px;
+    }
+
+    .states-row {
+      display: flex;
+      gap: 48px;
+      align-items: flex-start;
+      margin-bottom: 40px;
+    }
+
+    .state-demo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .state-demo .indicator-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border: 1px dashed #e8e0d6;
+      border-radius: 8px;
+    }
+
+    .state-demo .label {
+      font-size: 13px;
+      color: #6b5744;
+      font-weight: bold;
+      text-transform: capitalize;
+    }
+
+    .state-demo .description {
+      font-size: 12px;
+      color: #7a6b5d;
+      text-align: center;
+      max-width: 140px;
+    }
+
+    .interactive-section {
+      margin-top: 40px;
+      padding: 24px;
+      background: #fff;
+      border: 1px solid #e8e0d6;
+      border-radius: 12px;
+    }
+
+    .interactive-section h2 {
+      font-size: 16px;
+      font-weight: normal;
+      color: #6b5744;
+      margin-bottom: 16px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .controls button {
+      padding: 6px 14px;
+      border: 1px solid #e8e0d6;
+      border-radius: 6px;
+      background: #faf8f5;
+      color: #6b5744;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 200ms ease;
+    }
+
+    .controls button:hover {
+      background: #f0ece6;
+    }
+
+    .controls button.active {
+      background: #6b5744;
+      color: #faf8f5;
+      border-color: #6b5744;
+    }
+
+    .event-log {
+      margin-top: 16px;
+      padding: 12px;
+      background: #faf8f5;
+      border: 1px solid #e8e0d6;
+      border-radius: 6px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      color: #7a6b5d;
+      min-height: 40px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Presence Indicator</h1>
+  <p class="subtitle">Visual states of the Right Speech presence dot</p>
+
+  <div class="states-row" id="states-row"></div>
+
+  <div class="interactive-section">
+    <h2>Interactive test</h2>
+    <div class="controls" id="controls"></div>
+    <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px;">
+      <right-speech-presence id="interactive-dot" state="resting"></right-speech-presence>
+      <span id="current-state" style="font-size: 13px; color: #7a6b5d;">Current: resting</span>
+    </div>
+    <div class="event-log" id="event-log">Click or press Enter/Space on the dot to see events here.</div>
+  </div>
+
+  <!-- Load shared design tokens first -->
+  <script src="../ui/styles.js"></script>
+  <!-- Load presence indicator component -->
+  <script src="../ui/presence-indicator.js"></script>
+
+  <script>
+    (function () {
+      var states = [
+        { name: 'resting',    description: 'Idle, barely visible' },
+        { name: 'listening',  description: 'User is typing (4s breathe)' },
+        { name: 'reflecting', description: 'LLM generating (2.5s breathe)' },
+        { name: 'spoken',     description: 'Reflection ready, golden' }
+      ];
+
+      // Build the four static demos
+      var row = document.getElementById('states-row');
+      states.forEach(function (s) {
+        var demo = document.createElement('div');
+        demo.className = 'state-demo';
+
+        var wrapper = document.createElement('div');
+        wrapper.className = 'indicator-wrapper';
+
+        var indicator = document.createElement('right-speech-presence');
+        indicator.setAttribute('state', s.name);
+        wrapper.appendChild(indicator);
+
+        var label = document.createElement('div');
+        label.className = 'label';
+        label.textContent = s.name;
+
+        var desc = document.createElement('div');
+        desc.className = 'description';
+        desc.textContent = s.description;
+
+        demo.appendChild(wrapper);
+        demo.appendChild(label);
+        demo.appendChild(desc);
+        row.appendChild(demo);
+      });
+
+      // Build interactive controls
+      var controls = document.getElementById('controls');
+      var interactiveDot = document.getElementById('interactive-dot');
+      var currentStateLabel = document.getElementById('current-state');
+      var eventLog = document.getElementById('event-log');
+      var buttons = [];
+
+      states.forEach(function (s) {
+        var btn = document.createElement('button');
+        btn.textContent = s.name;
+        btn.addEventListener('click', function () {
+          interactiveDot.setAttribute('state', s.name);
+          currentStateLabel.textContent = 'Current: ' + s.name;
+          buttons.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        });
+        if (s.name === 'resting') {
+          btn.classList.add('active');
+        }
+        buttons.push(btn);
+        controls.appendChild(btn);
+      });
+
+      // Log presence-click events
+      interactiveDot.addEventListener('presence-click', function (e) {
+        var msg = document.createElement('div');
+        msg.textContent = new Date().toLocaleTimeString() +
+          ' — presence-click (state: ' + e.detail.state + ')';
+        eventLog.appendChild(msg);
+        eventLog.scrollTop = eventLog.scrollHeight;
+      });
+    })();
+  </script>
+
+</body>
+</html>
