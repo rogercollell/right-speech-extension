@@ -17,7 +17,7 @@ import {
 
 const DEFAULT_SETTINGS = {
   endpoint: 'http://localhost:11434',
-  model: 'llama3.2',
+  model: 'llama3.1',
   practiceActive: true,
   autoReveal: false,
   onboardingShown: false,
