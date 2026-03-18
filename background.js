@@ -7,6 +7,11 @@
  */
 
 import { listModels } from './engine/ollama-client.js';
+import {
+  analyze,
+  hashContentBrowser,
+  validateOutput,
+} from './engine/analyzer.js';
 
 // ── Settings ────────────────────────────────────────────────────────
 
@@ -74,4 +79,86 @@ chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
     chrome.storage.local.set({ firstInstall: true });
   }
+});
+
+// ── Streaming analysis relay ─────────────────────────────────────────
+
+/**
+ * In-memory content hash cache. Lost on service worker termination
+ * (acceptable — causes one redundant re-analysis on next activation).
+ */
+let lastHash = null;
+let lastReflection = null;
+
+/**
+ * Long-lived port handler for streaming analysis results to content scripts.
+ *
+ * Protocol:
+ *   Inbound:  { type: 'ANALYZE', body, subject?, to? }
+ *   Outbound: { type: 'STREAM_CHUNK', text }
+ *             { type: 'STREAM_END' }
+ *             { type: 'STREAM_ERROR', error }
+ */
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== 'right-speech-stream') {
+    port.disconnect();
+    return;
+  }
+
+  port.onMessage.addListener(async (message) => {
+    if (message.type !== 'ANALYZE') {
+      // Unknown message types are dropped silently.
+      return;
+    }
+
+    try {
+      // 1. Check practiceActive setting
+      const settings = await getSettings();
+      if (!settings.practiceActive) {
+        port.postMessage({ type: 'STREAM_END' });
+        return;
+      }
+
+      const { body, subject, to } = message;
+
+      // 2. Hash body text and check cache
+      const hash = await hashContentBrowser(body);
+
+      if (hash === lastHash && lastReflection !== null) {
+        // Cache hit — replay cached reflection as a single chunk
+        port.postMessage({ type: 'STREAM_CHUNK', text: lastReflection });
+        port.postMessage({ type: 'STREAM_END' });
+        return;
+      }
+
+      // 3. Cache miss — stream from analyze() async generator
+      let accumulated = '';
+
+      for await (const chunk of analyze({
+        body,
+        subject,
+        to,
+        endpoint: settings.endpoint,
+        model: settings.model,
+      })) {
+        accumulated += chunk;
+        port.postMessage({ type: 'STREAM_CHUNK', text: chunk });
+      }
+
+      // 4. Validate accumulated output and cache if valid
+      const validated = validateOutput(accumulated);
+      if (validated !== null) {
+        lastHash = hash;
+        lastReflection = validated;
+      }
+
+      port.postMessage({ type: 'STREAM_END' });
+    } catch (err) {
+      // 5. Send error to the content script
+      port.postMessage({
+        type: 'STREAM_ERROR',
+        error: err.message || 'Analysis failed',
+      });
+    }
+  });
 });
