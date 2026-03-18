@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Right Speech - Presence Indicator Test</title>
+  <title>Right Speech - UI Components Test</title>
   <style>
     * {
       margin: 0;
@@ -146,10 +146,26 @@
     <div class="event-log" id="event-log">Click or press Enter/Space on the dot to see events here.</div>
   </div>
 
+  <!-- Reflection Panel demo area -->
+  <div class="interactive-section" style="margin-top: 40px;">
+    <h2>Reflection Panel</h2>
+    <p style="font-size: 13px; color: #7a6b5d; margin-bottom: 16px;">
+      Floating card with paced text streaming (~30 chars/sec)
+    </p>
+    <div class="controls" id="reflection-controls"></div>
+    <div id="reflection-container" style="position: relative; min-height: 250px; margin-top: 16px; border: 1px dashed #e8e0d6; border-radius: 8px; padding: 12px;">
+      <span style="font-size: 12px; color: #7a6b5d;">Compose container (position: relative)</span>
+      <right-speech-reflection id="demo-panel"></right-speech-reflection>
+    </div>
+    <div class="event-log" id="reflection-log">Panel events will appear here.</div>
+  </div>
+
   <!-- Load shared design tokens first -->
   <script src="../ui/styles.js"></script>
   <!-- Load presence indicator component -->
   <script src="../ui/presence-indicator.js"></script>
+  <!-- Load reflection panel component -->
+  <script src="../ui/reflection-panel.js"></script>
 
   <script>
     (function () {
@@ -217,6 +233,60 @@
           ' — presence-click (state: ' + e.detail.state + ')';
         eventLog.appendChild(msg);
         eventLog.scrollTop = eventLog.scrollHeight;
+      });
+    })();
+
+    // --- Reflection Panel demo ---
+    (function () {
+      var panel = document.getElementById('demo-panel');
+      var reflectionLog = document.getElementById('reflection-log');
+      var controls = document.getElementById('reflection-controls');
+
+      var sampleText = 'Before you send this message, pause for a moment. ' +
+        'Notice the intention behind your words. Are they rooted in ' +
+        'understanding and compassion? Will they bring relief or ' +
+        'cause more suffering? You have the power to choose words ' +
+        'that water seeds of joy.';
+
+      // "Stream Test Reflection" button
+      var streamBtn = document.createElement('button');
+      streamBtn.textContent = 'Stream Test Reflection';
+      streamBtn.addEventListener('click', function () {
+        panel.clear();
+        panel.showOnboarding('This is your first reflection. The bodhisattva speaks gently.');
+        panel.show();
+
+        // Simulate streaming: feed words one at a time with small delays
+        var words = sampleText.split(' ');
+        var i = 0;
+        var wordTimer = setInterval(function () {
+          if (i < words.length) {
+            var word = words[i];
+            panel.appendText((i === 0 ? '' : ' ') + word);
+            i++;
+          } else {
+            clearInterval(wordTimer);
+            panel.streamEnd();
+          }
+        }, 80);
+      });
+      controls.appendChild(streamBtn);
+
+      // "Clear" button
+      var clearBtn = document.createElement('button');
+      clearBtn.textContent = 'Clear';
+      clearBtn.addEventListener('click', function () {
+        panel.clear();
+        panel.hide();
+      });
+      controls.appendChild(clearBtn);
+
+      // Log panel-closed events
+      panel.addEventListener('panel-closed', function () {
+        var msg = document.createElement('div');
+        msg.textContent = new Date().toLocaleTimeString() + ' — panel-closed';
+        reflectionLog.appendChild(msg);
+        reflectionLog.scrollTop = reflectionLog.scrollHeight;
       });
     })();
   </script>
