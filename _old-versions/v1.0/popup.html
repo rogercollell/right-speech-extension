@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <h1>&#9784; Right Speech</h1>
+    <p class="subtitle">Mindful Gmail review with local Ollama</p>
+    <p class="intro">Run Ollama locally, then let the extension watch your draft while you write.</p>
+
+    <label>
+      <span class="label-text">Provider</span>
+      <select id="provider">
+        <option value="ollama">Ollama (local)</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="openai-compatible">OpenAI-compatible</option>
+      </select>
+    </label>
+
+    <label id="endpoint-group">
+      <span class="label-text" id="endpoint-label">Ollama URL</span>
+      <input type="url" id="endpoint" placeholder="http://localhost:11434">
+      <span id="endpoint-help" class="field-help">Usually <code>http://localhost:11434</code>.</span>
+    </label>
+
+    <label>
+      <span class="label-text">Model</span>
+      <input type="text" id="model" placeholder="llama3.2">
+    </label>
+
+    <label id="api-key-group">
+      <span class="label-text">API Key</span>
+      <input type="password" id="api-key" placeholder="sk-...">
+    </label>
+
+    <label class="checkbox-label">
+      <input type="checkbox" id="live-analysis" checked>
+      <span>Analyze while I type</span>
+    </label>
+
+    <label class="checkbox-label">
+      <input type="checkbox" id="auto-intercept" checked>
+      <span>Check before Send</span>
+    </label>
+
+    <div class="actions">
+      <button id="btn-save" class="btn-primary">Save</button>
+      <button id="btn-test" class="btn-secondary">Test Connection</button>
+    </div>
+
+    <p class="tip">Tip: run <code>ollama serve</code> and <code>ollama pull llama3.2</code> first.</p>
+    <p id="status" class="status"></p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
