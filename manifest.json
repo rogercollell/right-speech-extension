@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Right Speech",
+  "version": "2.0.0",
+  "description": "A contemplative companion for mindful email communication",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "http://localhost:*/*",
+    "http://127.0.0.1:*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": [
+        "ui/styles.js",
+        "ui/presence-indicator.js",
+        "ui/reflection-panel.js",
+        "adapters/gmail/detector.js",
+        "adapters/gmail/injector.js",
+        "adapters/gmail/index.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://localhost:* http://127.0.0.1:*"
+  },
+  "action": {
+    "default_popup": "settings/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
