@@ -11,9 +11,13 @@
   // ---------------------------------------------------------------------------
 
   var SEND_BUTTON_SELECTORS = [
-    '[data-tooltip="Send"]',
-    '[data-tooltip="Enviar"]',
-    '[data-tooltip="Envoyer"]',
+    '[role="button"][data-tooltip*="Send"]',
+    '[role="button"][data-tooltip*="Enviar"]',
+    '[role="button"][data-tooltip*="Envoyer"]',
+    '[role="button"][aria-label*="Send"]',
+    '[role="button"][aria-label*="Enviar"]',
+    '[role="button"][aria-label*="Envoyer"]',
+    'div.T-I.J-J5-Ji.aoO.v7.T-I-atl',
     'div.T-I.T-I-atl'
   ];
 
@@ -39,24 +43,61 @@
     return null;
   }
 
+  function hasReflectionApi(el) {
+    return !!el &&
+      typeof el.clear === 'function' &&
+      typeof el.appendText === 'function' &&
+      typeof el.streamEnd === 'function';
+  }
+
+  function hasPresenceApi(el) {
+    return !!el && typeof el.addEventListener === 'function' && 'state' in el;
+  }
+
+  function createPresenceElement() {
+    if (window.RightSpeech && window.RightSpeech.PresenceIndicator) {
+      try {
+        return new window.RightSpeech.PresenceIndicator();
+      } catch (e) {
+        // Fall back to createElement if constructor instantiation fails.
+      }
+    }
+
+    return document.createElement('right-speech-presence');
+  }
+
+  function createReflectionElement() {
+    if (window.RightSpeech && window.RightSpeech.ReflectionPanel) {
+      try {
+        return new window.RightSpeech.ReflectionPanel();
+      } catch (e) {
+        // Fall back to createElement if constructor instantiation fails.
+      }
+    }
+
+    return document.createElement('right-speech-reflection');
+  }
+
   // ---------------------------------------------------------------------------
   // findToolbarArea
   // ---------------------------------------------------------------------------
 
   /**
-   * Locate the toolbar row that contains the send button inside the given
-   * compose container. Returns the send button's parent row so that the
-   * presence indicator can be appended next to it.
+   * Locate the send button for the given compose container.
    *
    * @param {Element} container  The compose container element.
-   * @returns {Element|null}  The parent row of the send button, or null.
+   * @returns {Element|null}  The send button element, or null.
    */
-  function findToolbarArea(container) {
-    var sendBtn = queryFirst(container, SEND_BUTTON_SELECTORS);
-    if (!sendBtn) {
-      return null;
+  function findSendButton(container) {
+    var current = container;
+    while (current) {
+      var sendBtn = queryFirst(current, SEND_BUTTON_SELECTORS);
+      if (sendBtn) {
+        return sendBtn;
+      }
+      current = current.parentElement;
     }
-    return sendBtn.parentElement;
+    return null;
   }
 
   // ---------------------------------------------------------------------------
@@ -77,16 +118,27 @@
    * @returns {{ presence: HTMLElement, reflection: HTMLElement } | null}
    */
   function mount(container) {
-    // Skip if already mounted
-    if (
-      container.querySelector('right-speech-presence') ||
-      container.querySelector('right-speech-reflection')
-    ) {
-      return null;
+    var existingPresence = container.querySelector('right-speech-presence');
+    var existingReflection = container.querySelector('right-speech-reflection');
+
+    // Reuse existing components when they expose the expected API.
+    if (hasPresenceApi(existingPresence) && hasReflectionApi(existingReflection)) {
+      return {
+        presence: existingPresence,
+        reflection: existingReflection
+      };
     }
 
-    var toolbarArea = findToolbarArea(container);
-    if (!toolbarArea) {
+    // Clear stale/broken nodes left behind by previous content script loads.
+    if (existingPresence) {
+      existingPresence.remove();
+    }
+    if (existingReflection) {
+      existingReflection.remove();
+    }
+
+    var sendBtn = findSendButton(container);
+    if (!sendBtn) {
       return null;
     }
 
@@ -98,11 +150,11 @@
     }
 
     // Create and append the presence indicator near the send button
-    var presence = document.createElement('right-speech-presence');
-    toolbarArea.appendChild(presence);
+    var presence = createPresenceElement();
+    sendBtn.insertAdjacentElement('afterend', presence);
 
     // Create and append the reflection panel inside the container
-    var reflection = document.createElement('right-speech-reflection');
+    var reflection = createReflectionElement();
     container.appendChild(reflection);
 
     return { presence: presence, reflection: reflection };
@@ -135,7 +187,7 @@
 
   window.RightSpeech.injector = {
     SEND_BUTTON_SELECTORS: SEND_BUTTON_SELECTORS,
-    findToolbarArea: findToolbarArea,
+    findSendButton: findSendButton,
     mount: mount,
     unmount: unmount
   };

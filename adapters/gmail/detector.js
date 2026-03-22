@@ -25,6 +25,17 @@
     'form'
   ];
 
+  var CONTAINER_ACTION_SELECTORS = [
+    '[role="button"][data-tooltip*="Send"]',
+    '[role="button"][data-tooltip*="Enviar"]',
+    '[role="button"][data-tooltip*="Envoyer"]',
+    '[role="button"][aria-label*="Send"]',
+    '[role="button"][aria-label*="Enviar"]',
+    '[role="button"][aria-label*="Envoyer"]',
+    'div.T-I.J-J5-Ji.aoO.v7.T-I-atl',
+    'div.T-I.T-I-atl'
+  ];
+
   var SUBJECT_SELECTORS = [
     'input[name="subjectbox"]',
     'input[aria-label="Subject"]',
@@ -89,6 +100,17 @@
         return container;
       }
     }
+
+    // Fallback: walk up until we find an ancestor that also contains
+    // a likely send button. Gmail's wrapper classes vary across layouts.
+    var current = bodyEl.parentElement;
+    while (current && current !== document.body) {
+      if (queryFirst(current, CONTAINER_ACTION_SELECTORS)) {
+        return current;
+      }
+      current = current.parentElement;
+    }
+
     return bodyEl.parentElement;
   }
 

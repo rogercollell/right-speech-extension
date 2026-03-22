@@ -54,6 +54,10 @@ function clearStatus() {
   ui.status.className = 'status';
 }
 
+function getEndpointValue() {
+  return ui.endpoint.value.trim() || 'http://localhost:11434';
+}
+
 // ── Settings persistence ──────────────────────────────────────────
 
 /**
@@ -80,7 +84,10 @@ async function loadModels(currentModel) {
   );
 
   try {
-    const response = await chrome.runtime.sendMessage({ type: 'LIST_MODELS' });
+    const response = await chrome.runtime.sendMessage({
+      type: 'LIST_MODELS',
+      endpoint: getEndpointValue(),
+    });
 
     if (response.error || !response.models || response.models.length === 0) {
       // No models found or error — show setup guide
@@ -167,7 +174,7 @@ async function init() {
 
 // Endpoint changes: save and reload models
 ui.endpoint.addEventListener('change', () => {
-  const endpoint = ui.endpoint.value.trim();
+  const endpoint = getEndpointValue();
   if (endpoint) {
     saveSettings({ endpoint });
     clearStatus();
@@ -199,7 +206,13 @@ ui.btnTest.addEventListener('click', async () => {
   ui.btnTest.disabled = true;
 
   try {
-    const response = await chrome.runtime.sendMessage({ type: 'TEST_CONNECTION' });
+    const endpoint = getEndpointValue();
+    saveSettings({ endpoint });
+
+    const response = await chrome.runtime.sendMessage({
+      type: 'TEST_CONNECTION',
+      endpoint,
+    });
 
     if (response.ok) {
       const count = response.models ? response.models.length : 0;

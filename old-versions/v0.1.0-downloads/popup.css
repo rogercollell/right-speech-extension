@@ -1,0 +1,225 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #131316;
+  color: #e0e0e0;
+}
+
+.popup {
+  padding: 20px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(232, 197, 71, 0.15);
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: #E8C547;
+  letter-spacing: 1px;
+}
+
+.tagline {
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* Stats row */
+.stats {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.stat-number {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ccc;
+  line-height: 1;
+}
+
+.stat-number.stat-good {
+  color: #E8C547;
+}
+
+.stat-label {
+  display: block;
+  font-size: 10px;
+  color: #666;
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Postponed section */
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  background: rgba(232, 197, 71, 0.15);
+  color: #E8C547;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.postponed-list {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.postponed-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.postponed-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+.empty-state {
+  font-size: 13px;
+  color: #555;
+  text-align: center;
+  padding: 16px 0;
+  font-style: italic;
+}
+
+.postponed-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  transition: background 0.15s ease;
+}
+
+.postponed-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.postponed-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.postponed-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #ddd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.postponed-item-date {
+  font-size: 11px;
+  color: #666;
+  margin-top: 2px;
+}
+
+.postponed-item-ready {
+  color: #E8C547;
+  font-weight: 500;
+}
+
+.postponed-item-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.item-btn {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 11px;
+  color: #999;
+  transition: all 0.15s ease;
+}
+
+.item-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ddd;
+}
+
+.item-btn.visit {
+  color: #E8C547;
+  border-color: rgba(232, 197, 71, 0.2);
+}
+
+.item-btn.visit:hover {
+  background: rgba(232, 197, 71, 0.1);
+}
+
+.item-btn.remove {
+  color: #e05555;
+  border-color: rgba(220, 60, 60, 0.15);
+}
+
+.item-btn.remove:hover {
+  background: rgba(220, 60, 60, 0.1);
+}
+
+/* Clear all button */
+.clear-btn {
+  width: 100%;
+  padding: 10px;
+  background: rgba(220, 60, 60, 0.08);
+  border: 1px solid rgba(220, 60, 60, 0.15);
+  border-radius: 8px;
+  color: #c55;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.clear-btn:hover {
+  background: rgba(220, 60, 60, 0.15);
+}
+
+.clear-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

@@ -161,7 +161,10 @@
     }
   }
 
-  customElements.define('right-speech-presence', RightSpeechPresence);
+  var registry = window.customElements || globalThis.customElements;
+  if (registry && !registry.get('right-speech-presence')) {
+    registry.define('right-speech-presence', RightSpeechPresence);
+  }
 
   window.RightSpeech.PresenceIndicator = RightSpeechPresence;
 })();

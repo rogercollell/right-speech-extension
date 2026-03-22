@@ -10,6 +10,8 @@
   // ---------------------------------------------------------------------------
 
   var composeState = new WeakMap();
+  var MOUNT_RETRY_DELAY_MS = 250;
+  var MOUNT_RETRY_ATTEMPTS = 12;
 
   // ---------------------------------------------------------------------------
   // Settings (cached, updated via storage change listener)
@@ -20,6 +22,23 @@
     autoReveal: false,
     onboardingShown: false
   };
+
+  function hasReflectionApi(reflection) {
+    return !!reflection &&
+      typeof reflection.clear === 'function' &&
+      typeof reflection.appendText === 'function' &&
+      typeof reflection.streamEnd === 'function';
+  }
+
+  function hasPresenceApi(presence) {
+    return !!presence && 'state' in presence;
+  }
+
+  function isComposeStateValid(state) {
+    return !!state &&
+      hasPresenceApi(state.presence) &&
+      hasReflectionApi(state.reflection);
+  }
 
   /**
    * Load settings from the service worker and merge into the local cache.
@@ -37,6 +56,93 @@
   // Initial load
   loadSettings();
 
+  function initializeCompose(container, components) {
+    var existingState = composeState.get(container);
+    if (existingState) {
+      return existingState;
+    }
+
+    var state = {
+      debounceTimer: null,
+      currentPort: null,
+      presence: components.presence,
+      reflection: components.reflection,
+      lastHash: null
+    };
+    composeState.set(container, state);
+
+    components.presence.addEventListener('presence-click', function () {
+      if (state.reflection.hasAttribute('open')) {
+        state.reflection.hide();
+      } else {
+        state.reflection.show();
+      }
+    });
+
+    return state;
+  }
+
+  function mountCompose(container) {
+    var state = composeState.get(container);
+    if (isComposeStateValid(state)) {
+      return state;
+    }
+
+    if (state) {
+      if (state.debounceTimer) {
+        clearTimeout(state.debounceTimer);
+      }
+      if (state.currentPort) {
+        try {
+          state.currentPort.disconnect();
+        } catch (e) {
+          // Ignore already-disconnected ports.
+        }
+      }
+      composeState.delete(container);
+      window.RightSpeech.injector.unmount(container);
+    }
+
+    var components = window.RightSpeech.injector.mount(container);
+    if (!components) {
+      return null;
+    }
+
+    return initializeCompose(container, components);
+  }
+
+  function retryMountCompose(container, attemptsLeft) {
+    if (!settings.practiceActive || !container || !document.contains(container)) {
+      return;
+    }
+
+    if (mountCompose(container) || attemptsLeft <= 0) {
+      return;
+    }
+
+    setTimeout(function () {
+      retryMountCompose(container, attemptsLeft - 1);
+    }, MOUNT_RETRY_DELAY_MS);
+  }
+
+  function mountExistingComposeWindows() {
+    var selectors = window.RightSpeech.detector.COMPOSE_BODY_SELECTORS;
+    var seenContainers = new WeakSet();
+
+    for (var i = 0; i < selectors.length; i++) {
+      var bodies = document.querySelectorAll(selectors[i]);
+      for (var j = 0; j < bodies.length; j++) {
+        var container = window.RightSpeech.detector.findComposeContainer(bodies[j]);
+        if (!container || seenContainers.has(container)) {
+          continue;
+        }
+
+        seenContainers.add(container);
+        retryMountCompose(container, MOUNT_RETRY_ATTEMPTS);
+      }
+    }
+  }
+
   // Listen for storage changes (from popup settings, etc.)
   chrome.storage.onChanged.addListener(function (changes) {
     if (changes.practiceActive) {
@@ -51,6 +157,7 @@
         document.querySelectorAll('right-speech-presence').forEach(function (el) {
           el.style.display = '';
         });
+        mountExistingComposeWindows();
       }
     }
     if (changes.autoReveal) {
@@ -76,8 +183,15 @@
    * @param {Element} container  The compose container element.
    */
   function requestAnalysis(container) {
-    var state = composeState.get(container);
+    var state = mountCompose(container);
     if (!state) {
+      return;
+    }
+
+    // Skip if the reflection custom element failed to upgrade (e.g. after
+    // extension reload without page reload). The presence dot may still
+    // animate, but we cannot display reflections.
+    if (!hasReflectionApi(state.reflection)) {
       return;
     }
 
@@ -203,30 +317,9 @@
       return;
     }
 
-    // Mount presence indicator and reflection panel
-    var components = window.RightSpeech.injector.mount(container);
-    if (!components) {
-      return; // Already mounted or toolbar not found
-    }
-
-    // Initialize per-compose state in the WeakMap
-    var state = {
-      debounceTimer: null,
-      currentPort: null,
-      presence: components.presence,
-      reflection: components.reflection,
-      lastHash: null
-    };
-    composeState.set(container, state);
-
-    // Add presence-click listener to toggle the reflection panel
-    components.presence.addEventListener('presence-click', function () {
-      if (state.reflection.hasAttribute('open')) {
-        state.reflection.hide();
-      } else {
-        state.reflection.show();
-      }
-    });
+    // Gmail often renders the toolbar after the body. Retry a few times
+    // instead of giving up permanently if the first mount misses it.
+    retryMountCompose(container, MOUNT_RETRY_ATTEMPTS);
   }
 
   // ---------------------------------------------------------------------------
@@ -246,6 +339,10 @@
     }
 
     var state = composeState.get(container);
+    if (!state) {
+      state = mountCompose(container);
+    }
+
     if (!state) {
       return;
     }

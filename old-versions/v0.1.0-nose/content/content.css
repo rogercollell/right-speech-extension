@@ -1,0 +1,13 @@
+/*
+ * Right Speech content styles.
+ *
+ * Minimal — most styles are in Shadow DOM (overlay.js and content.js).
+ * This file handles only things that need to exist in the main document context.
+ */
+
+/* Ensure the button hosts don't interfere with page layout */
+.rs-button-host {
+  position: absolute;
+  z-index: 2147483646;
+  pointer-events: none;
+}

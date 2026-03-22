@@ -17,7 +17,7 @@ import {
 
 const DEFAULT_SETTINGS = {
   endpoint: 'http://localhost:11434',
-  model: 'llama3.1',
+  model: 'llama3.2',
   practiceActive: true,
   autoReveal: false,
   onboardingShown: false,
@@ -46,7 +46,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   if (type === 'TEST_CONNECTION') {
     getSettings()
-      .then((settings) => listModels(settings.endpoint))
+      .then((settings) => listModels(message.endpoint || settings.endpoint))
       .then((models) => sendResponse({ ok: true, models }))
       .catch((err) =>
         sendResponse({
@@ -59,7 +59,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   if (type === 'LIST_MODELS') {
     getSettings()
-      .then((settings) => listModels(settings.endpoint))
+      .then((settings) => listModels(message.endpoint || settings.endpoint))
       .then((models) => sendResponse({ models }))
       .catch((err) =>
         sendResponse({

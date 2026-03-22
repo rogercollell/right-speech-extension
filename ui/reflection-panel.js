@@ -318,7 +318,10 @@
     }
   }
 
-  customElements.define('right-speech-reflection', RightSpeechReflection);
+  var registry = window.customElements || globalThis.customElements;
+  if (registry && !registry.get('right-speech-reflection')) {
+    registry.define('right-speech-reflection', RightSpeechReflection);
+  }
 
   window.RightSpeech.ReflectionPanel = RightSpeechReflection;
 })();

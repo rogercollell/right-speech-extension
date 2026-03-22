@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="popup.css">
+  <title>Right Speech</title>
+</head>
+<body>
+  <div class="popup">
+    <div class="header">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="#3a6b4a">
+          <path d="M12 2C12 2 8 6 8 10C8 11.5 8.5 12.8 9.3 13.8C7.1 13.2 5 11 5 8C5 8 2 12 2 16C2 18.2 3.8 20 6 20C8 20 9.5 19 10.5 17.5C10.2 18.3 10 19.1 10 20H14C14 19.1 13.8 18.3 13.5 17.5C14.5 19 16 20 18 20C20.2 20 22 18.2 22 16C22 12 19 8 19 8C19 11 16.9 13.2 14.7 13.8C15.5 12.8 16 11.5 16 10C16 6 12 2 12 2Z"/>
+        </svg>
+      </div>
+      <h1>Right Speech</h1>
+    </div>
+
+    <div class="status" id="status">
+      <div class="status-dot" id="statusDot"></div>
+      <div class="status-text" id="statusText">Checking Ollama...</div>
+    </div>
+
+    <div class="model-info" id="modelInfo" style="display:none">
+      <span class="model-label">Model:</span>
+      <span class="model-name" id="modelName"></span>
+    </div>
+
+    <div class="help-text" id="helpConnected" style="display:none">
+      <p>Look for the <strong>green button</strong> near compose fields in your browser to analyze your messages.</p>
+    </div>
+
+    <div class="help-text error" id="helpDisconnected" style="display:none">
+      <p><strong>Ollama is not running.</strong></p>
+      <p>Start it in your terminal:</p>
+      <code>ollama serve</code>
+      <p style="margin-top: 8px">If Ollama is not installed:</p>
+      <a href="https://ollama.ai" target="_blank" rel="noopener">Download Ollama</a>
+    </div>
+
+    <div class="help-text error" id="helpNoModel" style="display:none">
+      <p><strong>Llama 3 is not installed.</strong></p>
+      <p>Pull the model in your terminal:</p>
+      <code>ollama pull llama3</code>
+    </div>
+
+    <div class="footer">
+      <div class="principles">
+        <span>Truthful</span>
+        <span>Non-divisive</span>
+        <span>Gentle</span>
+        <span>Meaningful</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
